@@ -1,5 +1,5 @@
 {
-  "name": "ptcg-set-viewer",
+  "name": "@leesei/ptcg-set-viewer",
   "version": "1.0.0",
   "description": "Generate an index for downloaded Pokemon TCG sets and serve it.",
   "type": "module",
@@ -28,6 +28,9 @@
     "node": ">=20.18.1"
   },
   "license": "MIT",
+  "dependencies": {
+    "@leesei/ptcg-set-common": "file:../ptcg-set-common"
+  },
   "devDependencies": {
     "@types/bun": "latest"
   },

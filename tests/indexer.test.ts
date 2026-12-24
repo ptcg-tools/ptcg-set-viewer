@@ -2,6 +2,7 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { validateViewerIndex } from "@leesei/ptcg-set-common/validators";
 import { buildViewerIndex, writeViewerIndex } from "../src/indexer.ts";
 
 const tempDirs: string[] = [];
@@ -145,8 +146,10 @@ describe("writeViewerIndex", () => {
     const index = await writeViewerIndex(dir, now);
     const raw = await readFile(path.join(dir, "viewer-index.json"), "utf8");
 
+    const parsed = JSON.parse(raw);
     expect(raw.endsWith("\n")).toBe(true);
-    expect(JSON.parse(raw)).toEqual(index);
+    expect(parsed).toEqual(index);
+    expect(validateViewerIndex(parsed)).toBe(true);
     expect(raw).toContain('  "version": 1');
     expect(index.generatedAt).toBe(now.toISOString());
   });

@@ -1,5 +1,6 @@
 import { readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { VIEWER_INDEX_SCHEMA_VERSION } from "@leesei/ptcg-set-common";
 import { naturalCompare } from "./natural-sort.ts";
 import {
   CONNECTED_DIR,
@@ -89,7 +90,7 @@ export async function buildViewerIndex(
   }
 
   return {
-    version: 1,
+    version: VIEWER_INDEX_SCHEMA_VERSION,
     generatedAt: now.toISOString(),
     cover: hasCover ? COVER_FILE : null,
     sections,

@@ -1,14 +1,15 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { readFile, readdir, realpath, stat } from "node:fs/promises";
 import path from "node:path";
+import {
+  formatValidationErrors,
+  validateViewerIndex,
+} from "@leesei/ptcg-set-common/validators";
 import { DEFAULT_HOST, DEFAULT_PORT } from "./cli.ts";
 import { naturalCompare } from "./natural-sort.ts";
 import {
   VIEWER_INDEX_FILE,
-  type IndexItem,
-  type IndexSection,
   type SeriesRecord,
-  type ViewerIndex,
 } from "./types.ts";
 import {
   joinRelativePath,
@@ -19,84 +20,6 @@ import {
 
 function errorMessage(err: unknown): string {
   return err instanceof Error ? err.message : String(err);
-}
-
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function isSafeRelativePath(value: string): boolean {
-  if (
-    value.length === 0 ||
-    value.startsWith("/") ||
-    value.includes("\\") ||
-    value.includes("\0")
-  ) {
-    return false;
-  }
-  return value
-    .split("/")
-    .every((segment) => segment.length > 0 && segment !== "." && segment !== "..");
-}
-
-function validateItem(value: unknown, indexPath: string): IndexItem {
-  if (!isPlainObject(value)) {
-    throw new Error(`Invalid ${VIEWER_INDEX_FILE} at ${indexPath}: item must be an object`);
-  }
-  if (typeof value.file !== "string" || !isSafeRelativePath(value.file)) {
-    throw new Error(
-      `Invalid ${VIEWER_INDEX_FILE} at ${indexPath}: item.file must be a safe relative path`,
-    );
-  }
-  if (typeof value.label !== "string") {
-    throw new Error(`Invalid ${VIEWER_INDEX_FILE} at ${indexPath}: item.label must be a string`);
-  }
-  return { file: value.file, label: value.label };
-}
-
-function validateSection(value: unknown, indexPath: string): IndexSection {
-  if (!isPlainObject(value)) {
-    throw new Error(`Invalid ${VIEWER_INDEX_FILE} at ${indexPath}: section must be an object`);
-  }
-  if (typeof value.id !== "string" || typeof value.title !== "string") {
-    throw new Error(
-      `Invalid ${VIEWER_INDEX_FILE} at ${indexPath}: section id/title must be strings`,
-    );
-  }
-  if (!Array.isArray(value.items)) {
-    throw new Error(`Invalid ${VIEWER_INDEX_FILE} at ${indexPath}: section items must be an array`);
-  }
-  return {
-    id: value.id,
-    title: value.title,
-    items: value.items.map((item) => validateItem(item, indexPath)),
-  };
-}
-
-function validateViewerIndex(value: unknown, indexPath: string): ViewerIndex {
-  if (!isPlainObject(value)) {
-    throw new Error(`Invalid ${VIEWER_INDEX_FILE} at ${indexPath}: root must be an object`);
-  }
-  if (value.version !== 1) {
-    throw new Error(`Invalid ${VIEWER_INDEX_FILE} at ${indexPath}: unsupported version`);
-  }
-  if (typeof value.generatedAt !== "string") {
-    throw new Error(`Invalid ${VIEWER_INDEX_FILE} at ${indexPath}: generatedAt must be a string`);
-  }
-  if (value.cover !== null && (typeof value.cover !== "string" || !isSafeRelativePath(value.cover))) {
-    throw new Error(
-      `Invalid ${VIEWER_INDEX_FILE} at ${indexPath}: cover must be null or a safe relative path`,
-    );
-  }
-  if (!Array.isArray(value.sections)) {
-    throw new Error(`Invalid ${VIEWER_INDEX_FILE} at ${indexPath}: sections must be an array`);
-  }
-  return {
-    version: 1,
-    generatedAt: value.generatedAt,
-    cover: value.cover,
-    sections: value.sections.map((section) => validateSection(section, indexPath)),
-  };
 }
 
 function isInside(base: string, target: string): boolean {
@@ -193,7 +116,12 @@ export async function discoverSeries(rootFolder: string): Promise<SeriesRecord[]
           `Invalid ${VIEWER_INDEX_FILE} at ${indexPath}: ${errorMessage(err)}`,
         );
       }
-      const index = validateViewerIndex(parsed, indexPath);
+      if (!validateViewerIndex(parsed)) {
+        throw new Error(
+          `Invalid ${VIEWER_INDEX_FILE} at ${indexPath}: ${formatValidationErrors(validateViewerIndex.errors)}`,
+        );
+      }
+      const index = parsed;
 
       const relativePath =
         path.relative(rootAbs, dir).split(path.sep).join("/");
