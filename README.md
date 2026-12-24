@@ -1,18 +1,20 @@
-# ptcg-set-viewer
+# @leesei/ptcg-set-viewer
 
-A Bun/TypeScript CLI that indexes downloaded Pokémon TCG set folders (`.webp` images from `ptcg-set-downloader` + `ptcg-set-renamer`) and serves a browser viewer for one or more series.
+Index downloaded Pokémon TCG set folders (`.webp` images from `ptcg-set-downloader` + `ptcg-set-renamer`) and serve a browser viewer for one or more series.
 
 ## Installation
 
+Install globally from npm:
+
 ```sh
-npm install -g ptcg-set-viewer
+npm install -g @leesei/ptcg-set-viewer
 ```
 
-Or run without installing:
+Or run it without installing:
 
 ```sh
-npx ptcg-set-viewer <folder> --index-only
-npx ptcg-set-viewer <folder>
+npx @leesei/ptcg-set-viewer <folder> --index-only
+npx @leesei/ptcg-set-viewer <folder>
 ```
 
 ## Usage
@@ -88,3 +90,7 @@ bun run build
 ```
 
 The entry point is `ptcg-set-viewer.ts`; modules live in `src/`, tests in `tests/`, and the publishable CLI is built to `dist/ptcg-set-viewer.js` for Node.js ≥ 20.18.1.
+
+## License
+
+MIT
