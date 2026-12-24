@@ -72,7 +72,7 @@ a { color: inherit; text-decoration: none; }
 .series-card:hover { transform: translateY(-3px); border-color: var(--accent); }
 .series-card img {
   width: 100%;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 1 / 1.8;
   object-fit: cover;
   border-radius: 10px;
   background: #0d1224;

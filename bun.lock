@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "ptcg-set-viewer",
+      "name": "@leesei/ptcg-set-viewer",
       "dependencies": {
         "@leesei/ptcg-set-common": "^1.0.0",
       },
