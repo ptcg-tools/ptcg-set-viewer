@@ -1,6 +1,6 @@
 {
   "name": "@leesei/ptcg-set-viewer",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Index downloaded Pokemon TCG set folders into viewer-index.json and serve a local web viewer.",
   "type": "module",
   "bin": {
@@ -29,7 +29,7 @@
   },
   "license": "MIT",
   "dependencies": {
-    "@leesei/ptcg-set-common": "^1.0.0"
+    "@leesei/ptcg-set-common": "^1.1.0"
   },
   "devDependencies": {
     "@types/bun": "latest"

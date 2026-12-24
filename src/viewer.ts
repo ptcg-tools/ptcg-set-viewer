@@ -1,3 +1,4 @@
+import { ENERGY_CODE_SET } from "@leesei/ptcg-set-common";
 import type { IndexItem, SeriesRecord } from "./types.ts";
 
 export const PLACEHOLDER_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 840" role="img" aria-label="Pokémon trading card placeholder">
@@ -196,10 +197,22 @@ function renderItem(series: SeriesRecord, item: IndexItem): string {
       </figure>`;
 }
 
+function isExactEnergyFile(file: string): boolean {
+  const baseName = file.split("/").pop() ?? file;
+  const stem = baseName.replace(/\.[^.]+$/, "");
+  return ENERGY_CODE_SET.has(stem);
+}
+
 export function renderSeriesPage(series: SeriesRecord): string {
   const sections = series.index.sections
     .map((section) => {
-      const items = `    <div class="card-grid">\n${section.items
+      const sortedItems = [...section.items].sort((a, b) => {
+        const aIsEnergy = isExactEnergyFile(a.file);
+        const bIsEnergy = isExactEnergyFile(b.file);
+        if (aIsEnergy !== bIsEnergy) return aIsEnergy ? 1 : -1;
+        return 0;
+      });
+      const items = `    <div class="card-grid">\n${sortedItems
         .map((item) => renderItem(series, item))
         .join("\n")}\n    </div>`;
       return `  <section id="${escapeHtml(section.id)}">

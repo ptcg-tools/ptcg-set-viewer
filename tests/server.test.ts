@@ -170,6 +170,46 @@ describe("viewer server", () => {
     expect(html).toContain(`href="/"`);
   });
 
+  test("series page sorts exact ENERGY_CODE_SET filenames to the end", async () => {
+    const root = await makeTempDir();
+    const seriesDir = path.join(root, "SWSH Set");
+    await mkdir(seriesDir, { recursive: true });
+    await touch(seriesDir, "DAR.webp", "dark");
+    await touch(seriesDir, "PSY.webp", "psychic");
+    await touch(seriesDir, "SWSH-001.webp", "one");
+    await touch(seriesDir, "SWSH-PSY.webp", "prefixed-energy");
+    await touch(seriesDir, "SWSH-002.webp", "two");
+    await writeFile(
+      path.join(seriesDir, "viewer-index.json"),
+      JSON.stringify({
+        version: 1,
+        generatedAt: "2026-12-24T00:00:00.000Z",
+        cover: null,
+        sections: [
+          {
+            id: "cards",
+            title: "Cards",
+            items: [
+              { file: "DAR.webp", label: "DAR" },
+              { file: "PSY.webp", label: "PSY" },
+              { file: "SWSH-001.webp", label: "SWSH-001" },
+              { file: "SWSH-PSY.webp", label: "SWSH-PSY" },
+              { file: "SWSH-002.webp", label: "SWSH-002" },
+            ],
+          },
+        ],
+      }),
+    );
+
+    const base = await startServer(root);
+    const res = await fetch(`${base}/series?path=${encodeURIComponent("SWSH Set")}`);
+    const html = await res.text();
+    const labels = [...html.matchAll(/<figcaption>([^<]+)<\/figcaption>/g)].map((m) => m[1]);
+
+    expect(res.status).toBe(200);
+    expect(labels).toEqual(["SWSH-001", "SWSH-PSY", "SWSH-002", "DAR", "PSY"]);
+  });
+
   test("returns 404 for an unknown series page", async () => {
     const root = await makeTempDir();
     await makeSeries(root);
